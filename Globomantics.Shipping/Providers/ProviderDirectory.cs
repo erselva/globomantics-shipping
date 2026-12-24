@@ -20,11 +20,14 @@ public sealed class ProviderDirectory(IEnumerable<IProviderAdapter> adapters)
         var provider = Find(shipment.ProviderId)
             ?? throw new InvalidOperationException($"No adapter is registered for provider '{shipment.ProviderId}'.");
 
-        var status = shipment.LatestEvent is { } latest
+        var latest = shipment.LatestEvent;
+        var status = latest is not null
             ? provider.ToShipmentStatus(latest.StatusCode)
             : ShipmentStatus.Booked;
 
-        return new ShipmentOverview(shipment, provider, provider.FindService(shipment.ServiceCode), status);
+        var lastActivity = latest?.OccurredAt ?? shipment.BookedAt;
+
+        return new ShipmentOverview(shipment, provider, provider.FindService(shipment.ServiceCode), status, lastActivity);
     }
 }
 
@@ -33,4 +36,5 @@ public sealed record ShipmentOverview(
     Shipment Shipment,
     IProviderAdapter Provider,
     ServiceOption? Service,
-    ShipmentStatus Status);
+    ShipmentStatus Status,
+    DateTimeOffset LastActivity);
