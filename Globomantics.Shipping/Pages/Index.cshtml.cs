@@ -42,7 +42,7 @@ public class IndexModel(ShipmentStore store, ProviderDirectory providers, TimePr
 
         Shipments = forProvider
             .Where(s => Matches(Show, s.Status))
-            .OrderByDescending(s => s.Shipment.LastActivity)
+            .OrderByDescending(s => s.LastActivity)
             .ToList();
     }
 

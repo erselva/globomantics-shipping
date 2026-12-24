@@ -43,6 +43,27 @@ public class ShipmentStoreTests
     }
 
     [Fact]
+    public void DescriptionUsesTheLatestAppendedEventForStatusAndActivity()
+    {
+        var shipment = _store.Book("harbor-post", "HP-ECO", new("Daniel Robinson", "Exempelgatan 1", "111 22", "Stockholm"), 2m);
+        var inTransitAt = Now.AddHours(1);
+        shipment.Events.Add(new(inTransitAt, "IN_TRANSIT", "Stockholm"));
+
+        var inTransit = _providers.Describe(shipment);
+
+        Assert.Equal(ShipmentStatus.InTransit, inTransit.Status);
+        Assert.Equal(inTransitAt, inTransit.LastActivity);
+
+        var deliveredAt = inTransitAt.AddHours(1);
+        shipment.Events.Add(new(deliveredAt, "DELIVERED", "Stockholm"));
+
+        var delivered = _providers.Describe(shipment);
+
+        Assert.Equal(ShipmentStatus.Delivered, delivered.Status);
+        Assert.Equal(deliveredAt, delivered.LastActivity);
+    }
+
+    [Fact]
     public void EverySampleShipmentHasARegisteredProvider()
     {
         Assert.All(_store.All(), s => Assert.NotNull(_providers.Find(s.ProviderId)));

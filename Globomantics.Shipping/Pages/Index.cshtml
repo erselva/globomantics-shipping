@@ -78,7 +78,7 @@ else
                         </td>
                         <td><partial name="_StatusPill" model="item.Status" /></td>
                         <td>
-                            <time datetime="@shipment.LastActivity.ToString("O")" title="@Formatting.Timestamp(shipment.LastActivity)">@Formatting.TimeAgo(shipment.LastActivity, Model.Now)</time>
+                            <time datetime="@item.LastActivity.ToString("O")" title="@Formatting.Timestamp(item.LastActivity)">@Formatting.TimeAgo(item.LastActivity, Model.Now)</time>
                         </td>
                     </tr>
                 }
